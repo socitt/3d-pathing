@@ -28,6 +28,7 @@ export class Planner {
     this.edgeCost = options.edgeCost ?? 1.25;
     this.crouchCost = options.crouchCost ?? 1.35;
     this.anyAngle = options.anyAngle ?? true;
+    this.partial = options.partial ?? false; // with no way through, return the route that gets closest
     this.blocked = new Map(); // voxel -> extra cost, learned by getting stuck
     this.cost = new Float32Array(N);
     this.costStamp = new Int32Array(N);
@@ -42,7 +43,7 @@ export class Planner {
 
   // Multiplier for standing in an air voxel, or 0 if the body does not fit there.
   cell(x, y, z) {
-    if (x < 3 || z < 3 || y < 2 || x >= NX - 3 || z >= NZ - 3 || y >= NY - 6) return 0;
+    if (x < 3 || z < 3 || y < 3 || x >= NX - 3 || z >= NZ - 3 || y >= NY - 6) return 0;
     const i = x + NX * (z + NZ * y);
     if (this.costStamp[i] === this.stamp) return this.cost[i];
     this.costStamp[i] = this.stamp;
@@ -60,15 +61,22 @@ export class Planner {
     for (const [dx, dz] of this.disc) {
       const j = i + dx + NX * dz;
       for (let k = step; k < crouch; k++) if (s[j + k * LAYER] === SOLID) return 0;
-      if (s[j] === FREE && s[j - LAYER] === FREE && s[j - 2 * LAYER] === FREE) return 0;
+      if (this.drop(j)) return 0;
     }
     for (const [dx, dz] of RIM) { // a drop three cells away: allowed, but not preferred
       const j = i + dx + NX * dz;
-      if (s[j] === FREE && s[j - LAYER] === FREE && s[j - 2 * LAYER] === FREE) { edge = true; break; }
+      if (this.drop(j)) { edge = true; break; }
     }
     if (edge) c *= this.edgeCost;
     const b = this.blocked.get(i);
     return b ? c * b : c;
+  }
+
+  // Is the floor here further down than this body can step? (This once ignored long legs, which
+  // made every 0.4 m ledge look like a cliff from above and impossible to climb.)
+  drop(j) {
+    for (let k = 0; k <= this.room.step + 1; k++) if (this.state[j - k * LAYER] !== FREE) return false;
+    return true;
   }
 
   // Cost of walking the straight line a -> b along the floor, or Infinity.
@@ -148,13 +156,14 @@ export class Planner {
     };
     g[s0] = 0; parent[s0] = s0; seen[s0] = stamp;
     push(0, s0);
-    let found = false;
+    let found = false, nearest = s0, gap = Infinity;
     while (size) {
       const i = pop();
       if (closed[i] === stamp) continue;
       closed[i] = stamp; this.expanded++;
       if (i === goal) { found = true; break; }
       const x = i % NX, z = ((i / NX) | 0) % NZ, y = (i / LAYER) | 0;
+      if (this.partial) { const d = h(x, y, z); if (d < gap) { gap = d; nearest = i; } }
       for (const [dx, dz] of DIRS) for (let dy = -this.room.step; dy <= this.room.step; dy++) {
         const c = this.cell(x + dx, y + dy, z + dz);
         if (!c) continue;
@@ -171,13 +180,14 @@ export class Planner {
         }
       }
     }
-    if (!found) return null;
+    if (!found && !this.partial) return null;
+    const end = found ? goal : nearest; // go as far as this body can
     let cells = [];
-    for (let i = goal; ; i = parent[i]) { cells.push(i); if (parent[i] === i) break; }
+    for (let i = end; ; i = parent[i]) { cells.push(i); if (parent[i] === i) break; }
     cells.reverse();
-    let cost = g[goal];
+    let cost = g[end];
     if (this.anyAngle || theta) ({ cells, cost } = this.pull(cells, cost));
-    return { points: this.trace(cells), corners: cells.map(this.unpack), cost };
+    return { points: this.trace(cells), corners: cells.map(this.unpack), cost, complete: found };
   }
 
   // Pull the route tight: cheapest chain of straight lines through its own cells.

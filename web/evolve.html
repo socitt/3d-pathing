@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Evolving creature</title>
-<meta name="claude:search" content="An interactive 3D evolution simulator. Creatures made of bones, ligaments and muscles compete on an obstacle course, and the fastest pass on their body shape, leg count and walk. Scrub through generations, race any generation against the original, or evolve new ones live in the browser. Saffron ground, white blocks, black and red creatures.">
+<meta name="claude:search" content="An interactive 3D evolution simulator. Creatures made of bones, ligaments and muscles compete on an obstacle course, and the fastest pass on their body shape, leg count and walk. Build random maps and watch bodies evolve on them live, scrub through generations, or race any generation against the original. Saffron ground, white blocks, black and red creatures.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--bg:#f5b31d;--ink:#17130a;--blue:#1b3fd6;--red:#d3222a;--paper:#fffdf6;--sand:#efe6cf}
@@ -22,9 +22,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 header{position:fixed;left:0;right:0;top:0;padding:14px 16px 0;pointer-events:none}
 h1{margin:0;font-size:clamp(26px,6vw,42px);line-height:1;font-weight:800;font-stretch:80%}
-#say{margin:6px 0 10px;max-width:36ch;font-weight:500;min-height:2.8em}
+#say{margin:6px 0 10px;max-width:44ch;font-weight:500;min-height:4.2em}
 #courses{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;pointer-events:auto;scrollbar-width:none}
 #courses button{flex:none;background:var(--paper)}
+#courses button:first-child{background:var(--blue);color:#fff}
 #courses button[aria-pressed=true]{background:var(--ink)}
 .tag{position:fixed;left:0;top:0;font-size:13px;font-weight:650;padding:2px 7px;border-radius:4px;background:var(--ink);color:var(--paper);pointer-events:none;white-space:nowrap}
 .tag.old{background:var(--paper);color:var(--ink)}

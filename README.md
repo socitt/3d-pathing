@@ -34,42 +34,73 @@ The simulator needs only Node. `three` and `esbuild` are for the viewer. In the 
 
 ## Evolution
 
-![An evolved creature takes the tunnel the original cannot fit through](docs/evolve.gif)
+![An evolved creature climbs a hill of ledges that stops the original at the first step](docs/evolve.gif)
 
 Give it a course and the body adapts. Leg count, bone lengths, trunk size, muscle strength, how far each ligament lets a joint move, elastic knee ligaments and the walk itself are all inherited, mutated and selected. The fastest reliable bodies breed. Still no neural network and no gradients.
 
-The route planner uses each body's own height, width and step, so **shape decides which paths exist**. In the race above, the grey original has to walk around. The evolved one is low enough to go through.
+Every course is a causeway over a drop, so there is no way around. The route planner uses each body's own height, width and step, so **shape decides which paths exist**. A body with no way through walks as far as it can, and is scored on that.
 
-Forty generations of 28 bodies per course, champion against the original ([data](results/evolution.csv)). Each ran from 20 starting positions never used in evolution.
+Champion against the original, from 20 starting positions not used in evolution, with 60 s allowed ([data](results/evolution.csv)):
 
-| Course | Original arrives | Time | Champion arrives | Time | Champion's body |
-| :--- | ---: | ---: | ---: | ---: | :--- |
-| Sprint | 100% | 29 s | 95% | 5 s | 8 legs, 104 cm |
-| Tunnels | 100% | 51 s | 100% | 9 s | 8 legs, 55 cm |
-| Ledges | 20% | 59 s | 100% | 11 s | 8 legs, 91 cm |
-| Beam | 100% | 41 s | 100% | 10 s | 6 legs, 99 cm |
-| Rubble | 0% | over 60 s | 100% | 13 s | 8 legs, 94 cm |
+| Course | Original (4 legs, 72 cm) | Champion | Champion's body |
+| :--- | :--- | :--- | :--- |
+| **Sprint.** Flat ground | 20/20, 33 s | 20/20, 10 s | 4 legs, 140 cm |
+| **Tunnels.** Tunnels 0.4, 0.6 and 0.8 m high | 20/20, 33 s | 20/20, 9 s | 4 legs, 82 cm |
+| **Ledges.** A wall of 0.4 m ledges | 0/20, gets 25% of the way | 20/20, 18 s | 6 legs, 139 cm |
+| **Beam.** One 0.6 m beam over a drop | 0/20, gets 29% of the way | 16/20, 10 s | 6 legs, 99 cm |
+| **Rubble.** Loose 0.2 and 0.4 m blocks | 5/20, 58 s | 20/20, 11 s | 6 legs, 144 cm |
+| **Terraces.** A 1.6 m hill of mixed steps | 0/20, gets 18% of the way | 19/20, 15 s | 8 legs, 144 cm |
+| **Bridges.** Islands at different heights, joined by beams | 0/20, gets 40% of the way | 18/20, 13 s | 6 legs, 107 cm |
+| **Hurdles.** Bars to step over and duck under | 0/20, gets 30% of the way | 4/20, 54 s | 8 legs, 119 cm |
+| **Gauntlet.** Ledges, low roof, beam, rubble, doorway | 0/20, gets 13% of the way | 20/20, 16 s | 8 legs, 121 cm |
 
-The original has 4 legs of 72 cm. Times are averages, with 60 s allowed.
+Hurdles is not really solved. The gauntlet champion's 20 of 20 is on the simulator in Node. In Chrome, where math rounds differently, it sometimes falls.
 
-What it found, some of it not what the courses were designed for:
+### Specialists and one all-rounder
 
-- **Tunnels.** The only champion to use its course's shortcut: 14.4 m straight through instead of 19 m around.
-- **Ledges.** It never climbs them. It grew too wide for the stairs and runs right around the outside: longer, but faster.
-- **Beam.** No champion uses the narrow beam. The side bridge was good enough.
-- **Sprint.** It asks for a slow walk, leans forward and lets the startle reflex's quick catching steps carry it at 3 to 4 m/s. That reflex was written to stop falls.
-- **More legs win here.** Extra legs only cost weight in this simulation, which probably flatters them.
-- **Specialists.** The sprint champion fails the beam course 10 times out of 10. The ledges and rubble champions manage 9 or 10 out of 10 on everything.
+Each champion on every course, arrivals out of 20:
+
+| Evolved on ↓ / run on → | Sprint | Tunnels | Ledges | Beam | Rubble | Terraces | Bridges | Hurdles | Gauntlet |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sprint | 20 | 0 | 1 | 0 | 8 | 0 | 0 | 0 | 0 |
+| Tunnels | 17 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Ledges | 20 | 0 | 20 | 0 | 20 | 18 | 0 | 0 | 0 |
+| Beam | 20 | 0 | 0 | 16 | 8 | 0 | 1 | 0 | 0 |
+| Rubble | 20 | 0 | 19 | 0 | 20 | 10 | 0 | 0 | 0 |
+| Terraces | 20 | 0 | 19 | 0 | 20 | 19 | 0 | 0 | 0 |
+| Bridges | 20 | 5 | 12 | 14 | 20 | 8 | 18 | 0 | 13 |
+| Hurdles | 20 | 20 | 20 | 0 | 20 | 9 | 0 | 4 | 0 |
+| Gauntlet | 20 | 20 | 20 | 16 | 20 | 20 | 11 | 0 | 20 |
+
+The beam body cannot climb ledges and the ledge body cannot cross beams. The gauntlet champion, bred on a bit of everything, is the best all-rounder.
+
+### Random maps
+
+`docs/evolve.html` has a Random map button. It strings together ledges, stairs, low roofs, beams, rubble, hurdles and doorways, checks that some body could cross, and evolves on it live in the browser with the leading family racing side by side. The same number always gives the same map: `npm run evolve -- random-123`.
+
+### How selection works
+
+- 100 points for arriving, up to 100 more for speed, a little off for energy and falls. Bodies that do not arrive get up to 80 for distance covered.
+- Each extra pair of legs costs 3% of the score. Without a price, almost everything grew eight legs.
+- Six courses start from the original creature. Bridges, hurdles, the gauntlet and random maps combine skills, so they start from the other winners. Starting from the original, bridges stalled halfway after 36 generations.
+
+Evolution finds every loophole, so some rules exist to close them:
+
+- A body whose parts pass 20 m/s is disqualified, so a physics glitch cannot win.
+- Only distance covered with a foot on the ground counts. Before that, bodies that could not cross a gap leapt off the edge to score a little further. The six courses that start from the original were evolved before this rule.
+
+An earlier version of this page said the ledges champion chose to run around the ledges. That was wrong. A planner bug made every 0.4 m ledge look like a cliff, so climbing was impossible. It is fixed and has a test.
 
 Evolution runs on known courses, so it tests bodies and not exploring. Each result is one run from one random seed.
 
 ```sh
-npm run evolve -- tunnel 40 28   # course, generations, population. About 10 minutes on 2 cores
-npm run matrix                   # every champion on every course
-npm run build                    # docs/evolve.html: race generations, or evolve live in the browser
+npm run evolve -- sprint,tunnel,ledges,beam,rubble,terraces 36 28 # courses, generations, population
+npm run evolve -- bridges,hurdles,gauntlet 45 32 2                # ... and random seed. About 10 minutes a course on 2 cores
+npm run matrix -- 20                                              # every champion on every course
+npm run build                                                     # docs/evolve.html
 ```
 
-[`src/shape.js`](src/shape.js) turns genes into a body, [`src/evolve.js`](src/evolve.js) holds the genes, scoring and breeding, and [`src/courses.js`](src/courses.js) the courses. A body whose parts pass 20 m/s is disqualified, so a physics glitch cannot win.
+[`src/shape.js`](src/shape.js) turns genes into a body, [`src/evolve.js`](src/evolve.js) holds the genes, scoring and breeding, and [`src/courses.js`](src/courses.js) the courses and random maps.
 
 ## How it works
 

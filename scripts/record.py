@@ -7,10 +7,10 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 evolve = sys.argv[1:2] == ["evolve"]
 seed = sys.argv[1] if len(sys.argv) > 1 and not evolve else "8"
-course = sys.argv[2] if len(sys.argv) > 2 else "tunnel"
+course = sys.argv[2] if len(sys.argv) > 2 else "terraces"
 url = (root / "docs/record-evolve.html").as_uri() if evolve else f"{(root / 'docs/record.html').as_uri()}?seed={seed}"
 out = root / ("docs/evolve.gif" if evolve else "docs/demo.gif")
-sim, limit = (0.1, 100) if evolve else (0.35, 420)
+sim, limit = (0.15, 130) if evolve else (0.35, 420)
 frames = pathlib.Path(tempfile.mkdtemp())
 flags = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"]
 with sync_playwright() as p:

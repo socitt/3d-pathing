@@ -4,10 +4,10 @@ import { World, FLOOR, rng } from '../src/world.js';
 import { makeShape, STANDARD, limits } from '../src/shape.js';
 import { Body, bend } from '../src/body.js';
 import { Planner } from '../src/planner.js';
-import { COURSES } from '../src/courses.js';
+import { COURSES, buildCourse, crossable } from '../src/courses.js';
 import { ANCESTOR, GENES, Evolution, attempt, cross, grow, mutate } from '../src/evolve.js';
 
-const level = (id) => { const world = COURSES[id].build(); return { world, reference: [[0, 0, 0], [1, 0, 0]], seed: id }; };
+const level = (id) => { const world = buildCourse(id); return { world, reference: [[0, 0, 0], [1, 0, 0]], seed: id }; };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
 test('the ancestor genome is the original creature', () => {
@@ -48,11 +48,30 @@ test('leg bones keep their length for any reachable or unreachable foot', () => 
   }
 });
 
+const plan = (id, g) => {
+  const { world } = level(id), { shape, options } = grow({ ...ANCESTOR, ...g });
+  return new Planner(world.state, { room: limits(shape, options.stand, options.crouch, options.stance) }).plan(world.start, world.goal);
+};
+const small = { hx: 0.2, hy: 0.05, hz: 0.1, thigh: 0.18, shin: 0.18, stance: 0.06 }, tall = { hy: 0.05, hz: 0.1, thigh: 0.5, shin: 0.5, stance: 0.07, squat: 0.3 };
+
 test('body size decides which routes exist', () => {
-  const { world } = level('tunnel');
-  const cost = (g) => { const { shape, options } = grow({ ...ANCESTOR, ...g }); return new Planner(world.state, { room: limits(shape, options.stand, options.crouch, options.stance) }).plan(world.start, world.goal).cost; };
-  const small = cost({ hx: 0.2, hy: 0.05, hz: 0.1, thigh: 0.18, shin: 0.18, stance: 0.06 });
-  assert.ok(small < cost({}) - 10, 'a small body goes straight through the tunnel');
+  assert.ok(plan('tunnel', small).cost < plan('tunnel', {}).cost - 3, 'a small body takes the low tunnel');
+  assert.ok(plan('ledges', tall), 'long legs climb 0.4 m ledges'); // regression: ledges looked like cliffs
+  assert.equal(plan('ledges', {}), null); assert.equal(plan('beam', {}), null);
+});
+
+test('every course and random map can be crossed by some body, and none can be walked around', () => {
+  for (const id of [...Object.keys(COURSES), 'random-1', 'random-2', 'random-3']) {
+    const world = buildCourse(id);
+    assert.ok(crossable(world) > 0, id);
+    for (let x = 0; x < 100; x++) for (const z of [30, 70]) assert.ok(!world.solid(x, FLOOR - 1, z), `${id} has ground beside the causeway`);
+  }
+  assert.deepEqual(buildCourse('random-7').state, buildCourse('random-7').state);
+});
+
+test('with no way through, a body heads for the closest point it can reach', () => {
+  const a = attempt(level('ledges'), ANCESTOR, 1);
+  assert.ok(!a.arrived && a.along > 0.1 && a.along < 0.9, `${a.along}`);
 });
 
 test('a body that shakes apart scores nothing', () => {
