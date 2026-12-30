@@ -1,0 +1,129 @@
+seed,why,success,best,walked,spl,seconds,falls,plans,stucks,again,againWalked,againSpl,features
+1000,arrived,true,15.015,30.758,0.488,101.75,1,238,0,arrived,17.584,0.854,sky bridge + dead end + rubble
+1001,arrived,true,26.388,37.626,0.701,101.15,0,244,0,fell off,24.155,0,chasm + sky bridge + crawl space + dead end
+1002,arrived,true,18.591,18.356,1,49.317,0,124,0,arrived,18.089,1,chasm + sky bridge + rubble + dead end
+1003,arrived,true,32.771,45.621,0.718,125.55,0,295,0,arrived,31.828,1,sky bridge + dead end + blocked crawl space + crawl space
+1004,arrived,true,18.109,17.715,1,55.783,0,140,0,arrived,17.576,1,mesa + rubble + dead end
+1005,ran out of time,false,19.462,62.242,0,180,1,314,1,arrived,18.757,1,mesa + dead end + rubble + crawl space
+1006,arrived,true,24.942,61.889,0.403,160.1,0,366,1,arrived,31.198,0.799,sky bridge + dead end + crawl space
+1007,fell off,false,30.458,18.799,0,53.35,1,134,0,arrived,65.222,0.467,chasm + sky bridge + rubble + crawl space
+1008,arrived,true,19.585,50.536,0.388,129.417,0,312,0,arrived,18.858,1,chasm + mesa + dead end + crawl space
+1009,arrived,true,19.799,19.441,1,57.817,0,145,0,arrived,19.167,1,mesa + dead end + rubble
+1010,ran out of time,false,27.134,70.598,0,180,3,415,1,ran out of time,70.814,0,sky bridge + dead end
+1011,arrived,true,18.588,18.016,1,57.117,0,137,0,arrived,18.119,1,sky bridge + dead end + rubble
+1012,arrived,true,18.061,17.674,1,40.733,0,102,0,arrived,17.569,1,mesa + crawl space + rubble
+1013,arrived,true,20.626,20.614,1,57.833,0,127,0,arrived,20.239,1,chasm + sky bridge + rubble + dead end + crawl space
+1014,ran out of time,false,21.473,21.857,0,180,0,167,0,arrived,21.524,0.998,mesa + dead end
+1015,fell off,false,23.104,7.767,0,23.917,1,60,0,fell off,17.028,0,chasm + sky bridge + dead end + crawl space
+1016,arrived,true,21.674,29.138,0.744,90.067,0,225,3,arrived,32.749,0.662,sky bridge + crawl space + dead end
+1017,arrived,true,17.952,17.556,1,56.917,0,142,0,arrived,17.552,1,chasm + mesa + crawl space + rubble + dead end
+1018,arrived,true,22.397,21.594,1,50.817,0,128,0,arrived,21.294,1,chasm + sky bridge + rubble
+1019,arrived,true,18.216,18.002,1,43.3,0,98,0,arrived,17.779,1,chasm + mesa + dead end + crawl space + rubble
+1020,arrived,true,20.798,20.559,1,63.267,0,159,0,arrived,20.341,1,sky bridge + dead end + blocked crawl space + crawl space
+1021,fell off,false,25.012,46.461,0,126.617,2,310,1,ran out of time,53.079,0,chasm + sky bridge + dead end + crawl space
+1022,arrived,true,19.735,19.385,1,44.833,0,113,0,arrived,19.252,1,mesa + dead end + crawl space + blocked crawl space + rubble
+1023,arrived,true,17.245,16.908,1,38.667,0,97,0,arrived,16.857,1,mesa + dead end + crawl space
+1024,arrived,true,25.625,45.163,0.567,112.867,0,281,1,arrived,24.834,1,chasm + sky bridge + dead end + crawl space + rubble
+1025,arrived,true,17.405,17.049,1,36.9,0,84,0,arrived,17.025,1,mesa + crawl space + dead end + rubble
+1026,arrived,true,23.719,23.16,1,62.05,0,136,0,arrived,26.551,0.893,sky bridge + dead end + crawl space + rubble
+1027,arrived,true,17.453,17.054,1,39,0,98,0,arrived,17.019,1,sky bridge + dead end + crawl space + blocked crawl space
+1028,arrived,true,20.739,29.905,0.693,76.267,0,191,0,arrived,20.222,1,chasm + sky bridge + dead end
+1029,arrived,true,21.836,22.114,0.987,64.267,0,151,0,arrived,21.882,0.998,sky bridge + blocked crawl space + crawl space + dead end + rubble
+1030,ran out of time,false,22.924,68.424,0,180,1,399,0,arrived,26.211,0.875,chasm + sky bridge + rubble + dead end + crawl space
+1031,fell off,false,21.837,26.287,0,67.65,2,145,0,fell off,28.48,0,chasm + sky bridge + rubble + crawl space + dead end
+1032,arrived,true,20.341,33.345,0.61,90.017,0,219,0,arrived,28.055,0.725,chasm + mesa + crawl space + dead end + rubble
+1033,arrived,true,22.788,32.897,0.693,90.8,0,227,0,arrived,34.284,0.665,chasm + sky bridge + crawl space + dead end + blocked crawl space
+1034,arrived,true,26.584,26.33,1,68.8,0,172,0,arrived,25.942,1,chasm + mesa + crawl space + dead end
+1035,arrived,true,22.771,22.29,1,69.517,0,158,0,arrived,23.116,0.985,mesa + crawl space + rubble + blocked crawl space + dead end
+1036,arrived,true,16.695,16.048,1,57.783,0,145,0,arrived,15.944,1,chasm + sky bridge + crawl space + dead end + blocked crawl space
+1037,arrived,true,19.462,21.184,0.919,47.567,0,112,0,arrived,18.925,1,chasm + mesa + dead end + crawl space
+1038,arrived,true,33.784,44.623,0.757,113.317,2,254,1,arrived,42.212,0.8,chasm + sky bridge + dead end + blocked crawl space
+1039,fell off,false,21.664,38.545,0,101.983,4,211,0,fell off,26.921,0,chasm + sky bridge + dead end + blocked crawl space
+1040,arrived,true,20.892,21.895,0.954,58.217,1,146,0,arrived,24.565,0.85,chasm + mesa + crawl space + rubble + dead end
+1041,ran out of time,false,22.46,65.593,0,180,3,291,0,fell off,7.032,0,chasm + sky bridge + dead end + rubble
+1042,arrived,true,20.207,19.5,1,50.317,0,126,0,arrived,19.447,1,chasm + sky bridge + crawl space + dead end
+1043,ran out of time,false,24.334,62.104,0,180,1,396,1,arrived,57.678,0.422,chasm + sky bridge + rubble + crawl space + dead end
+1044,arrived,true,17.044,50.817,0.335,167.683,1,380,1,arrived,16.599,1,sky bridge + rubble + crawl space + dead end
+1045,arrived,true,16.937,26.624,0.636,71.833,1,176,0,arrived,16.289,1,sky bridge + dead end + rubble
+1046,arrived,true,19.632,22.731,0.864,61.433,0,154,0,arrived,19.047,1,chasm + sky bridge + rubble + crawl space + dead end
+1047,arrived,true,24.37,23.425,1,56.767,0,134,0,arrived,23.268,1,chasm + mesa + rubble + blocked crawl space + dead end
+1048,arrived,true,18.184,17.877,1,47.133,0,118,0,arrived,17.626,1,chasm + mesa + dead end + crawl space + rubble
+1049,arrived,true,38,46.219,0.822,148.3,2,323,2,arrived,60.021,0.633,chasm + sky bridge + rubble + dead end + crawl space
+1050,arrived,true,20.919,20.401,1,46.55,0,111,0,arrived,20.36,1,chasm + mesa + blocked crawl space + dead end + crawl space
+1051,arrived,true,17.548,28.237,0.621,80.6,0,201,0,arrived,17.135,1,chasm + sky bridge + dead end
+1052,arrived,true,22.635,22.372,1,52.5,0,132,0,arrived,27.737,0.816,chasm + sky bridge + rubble + crawl space
+1053,arrived,true,18.53,18.128,1,47.733,0,112,0,arrived,18.081,1,mesa + crawl space + rubble + dead end
+1054,arrived,true,17.956,17.719,1,50.4,0,122,0,arrived,17.503,1,chasm + sky bridge + rubble
+1055,arrived,true,16.02,15.683,1,52.767,0,132,0,arrived,50.179,0.319,mesa + dead end + crawl space + rubble
+1056,could not get up,false,24.325,24.908,0,67.75,1,152,1,arrived,37.227,0.653,chasm + sky bridge + rubble + dead end + blocked crawl space
+1057,arrived,true,17.866,17.438,1,44.733,0,112,0,arrived,17.5,1,chasm + sky bridge + crawl space + rubble + dead end
+1058,arrived,true,21.694,29.568,0.734,98.683,1,229,1,arrived,42.058,0.516,chasm + sky bridge + crawl space
+1059,arrived,true,17.058,16.193,1,43.7,0,110,0,arrived,21.808,0.782,sky bridge + blocked crawl space + dead end
+1060,arrived,true,19.156,18.601,1,41.5,0,100,0,arrived,18.41,1,chasm + mesa + crawl space
+1061,arrived,true,20.806,33.874,0.614,95.45,0,239,0,arrived,20.286,1,chasm + mesa + dead end + rubble
+1062,arrived,true,23.364,28.145,0.83,71.3,0,179,0,arrived,23.209,1,sky bridge + crawl space + rubble + dead end
+1063,arrived,true,39.125,49.471,0.791,136.683,0,333,0,could not get up,39.545,0,chasm + sky bridge + dead end
+1064,arrived,true,21.139,23.825,0.887,57.883,0,145,0,arrived,20.856,1,sky bridge + dead end + rubble + crawl space
+1065,arrived,true,21.804,24.047,0.907,80.133,0,183,0,arrived,23.212,0.939,mesa + rubble + dead end
+1066,arrived,true,24.008,29.605,0.811,76.85,0,193,0,arrived,23.123,1,chasm + sky bridge + rubble + blocked crawl space + dead end + crawl space
+1067,arrived,true,23.297,22.661,1,48.8,0,122,0,arrived,22.669,1,chasm + mesa + dead end + blocked crawl space
+1068,arrived,true,21.661,21.006,1,58.3,0,146,0,arrived,20.827,1,chasm + mesa + crawl space
+1069,arrived,true,16.717,16.196,1,44.183,0,111,0,arrived,16.196,1,chasm + sky bridge + dead end + crawl space
+1070,arrived,true,20.088,20.001,1,48.65,0,122,0,arrived,19.535,1,sky bridge + dead end + crawl space
+1071,arrived,true,18.66,18.062,1,45.933,0,115,0,arrived,21.356,0.874,chasm + sky bridge + dead end + crawl space
+1072,arrived,true,20.753,20.093,1,57.117,0,143,0,arrived,21.55,0.963,sky bridge + rubble + crawl space
+1073,arrived,true,23.736,37.25,0.637,114.933,2,207,3,fell off,28.168,0,sky bridge + crawl space + dead end + rubble
+1074,arrived,true,22.512,22.183,1,55.3,0,139,0,arrived,22.089,1,sky bridge + dead end
+1075,arrived,true,27.85,28.806,0.967,84.183,1,210,0,arrived,27.472,1,chasm + mesa + crawl space + dead end + rubble
+1076,arrived,true,20.088,19.506,1,61.417,0,154,0,arrived,23.63,0.85,sky bridge + dead end + crawl space + rubble
+1077,arrived,true,32.855,33.134,0.992,88.183,0,221,0,arrived,59.691,0.55,chasm + sky bridge + blocked crawl space + rubble + crawl space
+1078,ran out of time,false,49.933,57.773,0,180,6,410,2,arrived,48.273,1,chasm + mesa + rubble + dead end + blocked crawl space
+1079,arrived,true,21.961,23.483,0.935,65.117,0,145,0,arrived,21.386,1,mesa + rubble + dead end
+1080,arrived,true,18.39,17.888,1,54.25,0,136,0,arrived,17.858,1,mesa + dead end + rubble
+1081,arrived,true,19.038,18.325,1,41.233,0,96,0,arrived,18.331,1,chasm + sky bridge + crawl space + blocked crawl space + dead end + rubble
+1082,arrived,true,18.794,18.328,1,46.033,0,116,0,arrived,18.228,1,mesa + rubble + dead end
+1083,arrived,true,21.078,20.74,1,56.667,0,142,0,fell off,15.885,0,chasm + sky bridge + rubble + crawl space
+1084,fell off,false,18.937,24.278,0,54.233,2,126,0,arrived,21.769,0.87,chasm + sky bridge + dead end + rubble
+1085,arrived,true,18.717,18.259,1,40.3,0,98,0,arrived,18.284,1,chasm + mesa + crawl space + rubble + dead end
+1086,arrived,true,20.628,20.052,1,61.333,0,154,0,arrived,20.036,1,chasm + sky bridge + rubble + dead end
+1087,arrived,true,23.257,29.922,0.777,86.733,0,216,0,arrived,24.898,0.934,chasm + sky bridge + blocked crawl space + dead end + rubble
+1088,arrived,true,25.866,29.748,0.869,75.167,0,188,0,fell off,28.818,0,chasm + sky bridge + dead end
+1089,arrived,true,16.977,16.602,1,35.867,0,90,0,arrived,16.572,1,sky bridge + rubble + crawl space
+1090,ran out of time,false,24.788,70.489,0,180,1,393,0,arrived,34.632,0.716,chasm + sky bridge + dead end
+1091,arrived,true,17.576,20.626,0.852,72.65,0,182,0,arrived,16.942,1,mesa + rubble + dead end + blocked crawl space
+1092,arrived,true,17.149,16.907,1,38.4,0,96,0,arrived,16.759,1,chasm + mesa + rubble + crawl space
+1093,arrived,true,19.123,18.993,1,43.55,0,101,0,arrived,18.295,1,mesa + dead end + crawl space
+1094,arrived,true,25.057,27.385,0.915,76.317,0,191,0,arrived,24.461,1,chasm + sky bridge + rubble + dead end + crawl space + blocked crawl space
+1095,arrived,true,21.067,20.258,1,44.417,0,112,0,arrived,20.112,1,chasm + mesa + rubble + crawl space + dead end
+1096,arrived,true,16.649,15.88,1,44.383,0,111,0,arrived,20.228,0.823,chasm + sky bridge + crawl space + blocked crawl space
+1097,arrived,true,24.358,40.831,0.597,131.783,2,310,3,arrived,23.689,1,chasm + mesa + rubble
+1098,arrived,true,21.726,20.867,1,48.817,0,123,0,arrived,20.925,1,sky bridge + blocked crawl space + crawl space + rubble + dead end
+1099,ran out of time,false,21.504,53.47,0,180,8,269,0,fell off,38.58,0,sky bridge + dead end + crawl space + rubble + blocked crawl space
+1100,arrived,true,23.185,23.304,0.995,55.267,0,139,0,arrived,23.294,0.995,sky bridge + rubble + dead end + blocked crawl space
+1101,arrived,true,20.685,20.249,1,52.167,0,122,0,arrived,20.169,1,mesa + crawl space + blocked crawl space
+1102,arrived,true,18.536,18.359,1,44.967,0,113,0,arrived,18.025,1,chasm + mesa + dead end
+1103,arrived,true,19.201,19.222,0.999,46.433,0,117,0,arrived,18.72,1,chasm + mesa + rubble + dead end + crawl space
+1104,arrived,true,20.171,50.177,0.402,144.583,4,305,2,arrived,26.514,0.761,mesa + dead end + rubble
+1105,arrived,true,20.062,19.376,1,53.683,0,118,0,arrived,19.282,1,mesa + blocked crawl space + crawl space + dead end
+1106,arrived,true,24.557,28.623,0.858,76.167,0,185,1,arrived,23.773,1,chasm + sky bridge + dead end + crawl space
+1107,arrived,true,22.561,39.596,0.57,91.217,6,209,0,arrived,21.41,1,chasm + mesa + rubble + blocked crawl space + dead end + crawl space
+1108,arrived,true,20.689,20.05,1,65.983,0,165,0,arrived,23.783,0.87,chasm + mesa + crawl space + dead end + rubble
+1109,arrived,true,21.017,20.361,1,50.833,0,128,0,arrived,20.224,1,chasm + sky bridge + dead end + blocked crawl space
+1110,arrived,true,35.919,42.098,0.853,122.617,6,293,2,arrived,37.343,0.962,chasm + sky bridge + rubble
+1111,arrived,true,21.463,21.132,1,63.783,0,149,0,arrived,21.035,1,chasm + sky bridge + crawl space + dead end
+1112,arrived,true,24.842,23.786,1,61.883,0,137,0,arrived,23.821,1,chasm + sky bridge + rubble + dead end + crawl space
+1113,arrived,true,24.127,26.497,0.911,65.4,0,162,0,arrived,23.362,1,chasm + sky bridge + blocked crawl space + dead end + crawl space + rubble
+1114,arrived,true,29.746,53.516,0.556,163.867,3,400,1,fell off,29.655,0,chasm + sky bridge + dead end + rubble + crawl space
+1115,fell off,false,25.802,24.356,0,72.267,1,180,0,arrived,24.62,1,chasm + sky bridge + rubble + crawl space + dead end
+1116,ran out of time,false,22.817,63.652,0,180,3,374,0,arrived,37.888,0.602,chasm + sky bridge + rubble + crawl space + dead end
+1117,arrived,true,22.053,22.157,0.995,49.85,0,125,0,arrived,21.517,1,chasm + mesa + rubble + blocked crawl space + crawl space + dead end
+1118,arrived,true,20.952,60.59,0.346,166.783,5,326,0,arrived,25.367,0.826,chasm + sky bridge + dead end
+1119,arrived,true,26.071,32.438,0.804,77.283,0,194,0,arrived,25.419,1,chasm + mesa + rubble + dead end
+1120,arrived,true,24.139,63.952,0.377,157.483,1,384,1,arrived,23.399,1,chasm + sky bridge + crawl space + dead end
+1121,arrived,true,36.382,49.972,0.728,130.7,0,317,0,arrived,34.985,1,chasm + sky bridge + dead end + crawl space + blocked crawl space
+1122,arrived,true,35.116,57.914,0.606,151.467,3,326,1,arrived,35.814,0.981,chasm + sky bridge + dead end + crawl space + blocked crawl space
+1123,fell off,false,24.193,25.884,0,67.783,1,170,0,arrived,31.928,0.758,chasm + sky bridge + dead end + blocked crawl space
+1124,arrived,true,18.505,23.289,0.795,68.35,0,171,0,arrived,17.932,1,chasm + mesa + rubble
+1125,arrived,true,16.337,38.024,0.43,132.5,1,288,0,arrived,28.583,0.572,chasm + sky bridge + dead end + rubble
+1126,arrived,true,22.97,25.54,0.899,64.5,0,162,0,fell off,23.734,0,chasm + sky bridge + crawl space + rubble + blocked crawl space
+1127,arrived,true,20.525,19.873,1,46.067,0,116,0,arrived,19.882,1,chasm + mesa + crawl space + rubble + dead end

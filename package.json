@@ -1,0 +1,17 @@
+{
+  "name": "3d-pathing",
+  "version": "0.1.0",
+  "description": "A muscle-and-ligament creature that walks the shortest path it can see. No neural network.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "eval": "node scripts/eval.js",
+    "ablate": "node scripts/ablate.js",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
+  }
+}

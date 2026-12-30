@@ -1,0 +1,13 @@
+rule removed,arrived,worlds,spl,falls
+full policy,42,48,0.800,14
+no any-angle route (grid A* only),41,48,0.769,19
+no route hysteresis,42,48,0.782,17
+may imagine stairs nearby,41,48,0.788,14
+no foothold choice,39,48,0.743,17
+no body pitch on stairs,36,48,0.706,41
+no slowing on rough ground,35,48,0.676,70
+no stumble reflex,38,48,0.715,40
+no startle reflex,41,48,0.780,19
+no righting reflex,41,48,0.788,19
+no crouching,40,48,0.775,18
+no backing out when stuck,43,48,0.813,9
