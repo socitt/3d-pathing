@@ -1,70 +1,17 @@
 import * as THREE from 'three';
-import { VOX, NX, NY, NZ, LAYER, SOLID, FREE, index } from '../src/world.js';
+import { VOX, SOLID, index } from '../src/world.js';
 import { Planner, pathLength, toMetres } from '../src/planner.js';
 import { Env, make } from '../src/env.js';
 import { Policy } from '../src/policy.js';
-import { MUSCLES, FOOT, KNEE, TAIL, STEP } from '../src/body.js';
+import { STEP } from '../src/body.js';
+import { STANDARD } from '../src/shape.js';
 import { rays, EYE } from '../src/eyes.js';
 
-const $ = (id) => document.getElementById(id), INK = 0x17130a, RED = 0xd3222a, BLUE = 0x1b3fd6, BG = 0xf5b31d;
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, preserveDrawingBuffer: true });
-renderer.setClearColor(BG);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8a040, 2.2));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3, 8, 4); scene.add(sun);
+import { stage, buildWorld, worldMaterial, Creature, standard, flat, capsule, disc, INK, RED, BLUE } from './draw.js';
 
-// ---- world: every exposed face, hidden until the creature has seen it ----
-const worldMaterial = new THREE.ShaderMaterial({
-  uniforms: { now: { value: 0 }, ghost: { value: 0 }, body: { value: new THREE.Vector3() }, screen: { value: new THREE.Vector3() }, aspect: { value: 1 }, bg: { value: new THREE.Color(BG) } },
-  vertexShader: `attribute float seen; attribute vec2 corner; uniform float now; varying vec3 at; varying vec3 n; varying vec2 uvw; varying float shown; varying vec4 clip;
-    void main(){ at = position; n = normal; uvw = corner; shown = seen < 0. ? 0. : clamp((now - seen) * 3., 0., 1.);
-    vec3 p = position; p.y -= (1. - shown) * step(0.001, shown) * .12; clip = projectionMatrix * modelViewMatrix * vec4(p, 1.); gl_Position = clip; }`,
-  fragmentShader: `uniform vec3 body; uniform vec3 screen; uniform float ghost; uniform float aspect; uniform vec3 bg; varying vec3 at; varying vec3 n; varying vec2 uvw; varying float shown; varying vec4 clip;
-    void main(){
-      vec2 s = clip.xy / clip.w - screen.xy; s.x *= aspect;
-      if (at.y > body.y - .1 && clip.w < screen.z - .3 && length(s) < .3 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.) < 1.) discard;
-      if (at.y > body.y + .3 && clip.w < screen.z - .3 && length(s) < .17) discard;
-      vec2 e = min(uvw, 1. - uvw); float line = 1. - smoothstep(0., .07, min(e.x, e.y));
-      float tone = n.y > .5 ? 1. : abs(n.x) > .5 ? .74 : .86;
-      vec3 c = vec3(1., .992, .965) * tone;
-      if (n.y > .5) { c = mix(c, vec3(.99, .93, .78), clamp(1. - (at.y - .9) / 1.6, 0., 1.) * .55);
-        float d = length(at.xz - body.xz); c *= 1. - .38 * smoothstep(.62, .12, d) * step(at.y, body.y); }
-      c *= 1. - .07 * line;
-      if (shown <= 0.) { if (ghost < .5) discard; c = mix(bg, bg * .82, line * .9 + (1. - tone) * .8); }
-      else c = mix(bg, c, shown);
-      gl_FragColor = vec4(c, 1.);
-      #include <colorspace_fragment>
-    }`,
-});
-let mesh, faces, seenAttr;
-function buildWorld(world) {
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-  const pos = [], nor = [], cor = [], own = [];
-  const sides = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
-  for (let y = 0; y < NY; y++) for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) {
-    const i = index(x, y, z); if (world.state[i] !== SOLID) continue;
-    for (const [a, b, c] of sides) {
-      if (world.solid(x + a, y + b, z + c)) continue;
-      const u = b ? [1, 0, 0] : [0, 1, 0], v = b ? [0, 0, -1] : [c, 0, -a].map((k) => k);
-      const o = [x + 0.5 + a / 2, y + 0.5 + b / 2, z + 0.5 + c / 2];
-      const quad = b ? [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] : [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]];
-      for (const [s, t] of quad) {
-        for (let k = 0; k < 3; k++) pos.push((o[k] + (u[k] * s + v[k] * t) / 2) * VOX);
-        nor.push(a, b, c); cor.push((s + 1) / 2, (t + 1) / 2);
-      }
-      own.push(i);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('corner', new THREE.Float32BufferAttribute(cor, 2));
-  seenAttr = new THREE.Float32BufferAttribute(new Float32Array(own.length * 6).fill(-1), 1); seenAttr.setUsage(THREE.DynamicDrawUsage);
-  g.setAttribute('seen', seenAttr);
-  worldMaterial.side = THREE.DoubleSide;
-  mesh = new THREE.Mesh(g, worldMaterial); mesh.frustumCulled = false; scene.add(mesh);
-  faces = new Map(); own.forEach((i, f) => { if (!faces.has(i)) faces.set(i, []); faces.get(i).push(f); });
-}
+const $ = (id) => document.getElementById(id);
+const { renderer, scene, camera } = stage($('view'));
+let faces, seenAttr;
 let seenCount = 0;
 function reveal(i, time) {
   const list = faces.get(i); if (!list || seenAttr.array[list[0] * 6] >= 0) return;
@@ -72,47 +19,12 @@ function reveal(i, time) {
   seenCount++; seenAttr.needsUpdate = true;
 }
 
-// ---- creature ----
-const standard = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
-const capsule = new THREE.CylinderGeometry(1, 1, 1, 10), ball = new THREE.SphereGeometry(1, 14, 10);
+let creature;
 const many = (geometry, material, n) => { const m = new THREE.InstancedMesh(geometry, material, n); m.frustumCulled = false; scene.add(m); return m; };
-const BONES = [[0, 1], [2, 3], [0, 4], [1, 5], [2, 6], [3, 7], [4, 5], [6, 7]], SPINE = 5;
-for (let l = 0; l < 4; l++) BONES.push([l, KNEE + l], [KNEE + l, FOOT + l]);
-BONES.push([TAIL, TAIL + 1], [TAIL + 1, TAIL + 2]);
-const LIGAMENTS = [[0, 5], [1, 4], [2, 7], [3, 6], [0, 6], [1, 7], [4, 2], [5, 3]];
-const bones = many(capsule, standard(INK), BONES.length + SPINE), joints = many(ball, standard(INK), 20), ribs = many(new THREE.TorusGeometry(1, 0.07, 6, 20), standard(INK), 4);
-const muscles = many(ball, standard(0xffffff), MUSCLES.length), ligaments = many(capsule, standard(0xfffdf6), LIGAMENTS.length);
-const eye = new THREE.Mesh(ball, standard(0xffffff)), pupil = new THREE.Mesh(ball, standard(BLUE)); scene.add(eye, pupil);
-const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
-const between = (m, i, a, b, r, stretch = 1) => { D.subVectors(b, a); const len = D.length() || 1e-6; Q.setFromUnitVectors(UP, D.divideScalar(len)); M.compose(A.addVectors(a, b).multiplyScalar(0.5), Q, S.set(r, len * stretch, r)); m.setMatrixAt(i, M); };
-const nodes = Array.from({ length: 19 }, () => new THREE.Vector3());
-
-function drawCreature(body) {
-  nodes.forEach((n, i) => n.fromArray(body.p, 3 * i));
-  const pose = body.pose(), P = new THREE.Vector3(...pose.pos), F = new THREE.Vector3(...pose.fwd), U = new THREE.Vector3(...pose.up);
-  const at = (f, u) => P.clone().addScaledVector(F, f).addScaledVector(U, u);
-  BONES.forEach(([a, b], i) => between(bones, i, nodes[a].clone(), nodes[b].clone(), i > 7 && i < 16 ? 0.024 : i > 15 ? 0.013 : 0.017));
-  const line = [at(-0.36, 0.1), at(-0.12, 0.13), at(0.12, 0.13), at(0.34, 0.1), at(0.46, 0.17)];
-  for (let i = 0; i < 4; i++) between(bones, BONES.length + i, line[i].clone(), line[i + 1].clone(), 0.028);
-  between(bones, BONES.length + 4, line[4].clone(), at(0.62, 0.1), 0.035);
-  nodes.forEach((n, i) => { const r = i >= FOOT && i < TAIL ? 0.042 : i >= KNEE && i < FOOT ? 0.036 : i >= TAIL ? 0.018 : 0.028; M.compose(i >= FOOT && i < TAIL ? n.clone().setY(n.y + 0.03) : n, Q.identity(), S.set(r, r, r)); joints.setMatrixAt(i, M); });
-  M.compose(at(0.5, 0.16), Q.identity(), S.set(0.085, 0.075, 0.075)); joints.setMatrixAt(19, M);
-  [-0.18, -0.06, 0.06, 0.18].forEach((f, i) => { Q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), F); M.compose(at(f, 0.02), Q, S.set(0.125, 0.125, 0.125)); ribs.setMatrixAt(i, M); });
-  MUSCLES.forEach(([a, b], i) => {
-    const pull = Math.min(1, Math.abs(body.force[i]) / 120);
-    between(muscles, i, nodes[a].clone(), nodes[b].clone(), 0.014 + 0.022 * pull, 0.46);
-    muscles.setColorAt(i, C.set(0xf0a08c).lerp(new THREE.Color(RED), Math.min(1, pull * 1.6)));
-  });
-  LIGAMENTS.forEach(([a, b], i) => between(ligaments, i, nodes[a].clone(), nodes[b].clone(), 0.006));
-  for (const m of [bones, joints, ribs, muscles, ligaments]) m.instanceMatrix.needsUpdate = true;
-  muscles.instanceColor.needsUpdate = true;
-  eye.position.copy(at(0.555, 0.2)); eye.scale.setScalar(0.045); pupil.position.copy(at(0.587, 0.205)); pupil.scale.setScalar(0.026);
-  return P;
-}
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), A = new THREE.Vector3(), D = new THREE.Vector3();
 
 // ---- route, trail, goal, gaze ----
-const DOTS = 400, disc = new THREE.CylinderGeometry(1, 1, 1, 12);
-const flat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity });
+const DOTS = 400;
 const route = many(disc, flat(BLUE), DOTS), guess = many(disc, flat(BLUE, 0.3), DOTS), trail = many(disc, flat(INK), DOTS), ideal = many(disc, flat(RED), DOTS);
 function dots(m, points, r, lift, keep = () => true) {
   let n = 0;
@@ -139,7 +51,7 @@ let env, policy, obs, seed = +(new URLSearchParams(location.search).get('seed') 
 const orbit = { yaw: -2.35, pitch: 0.72, dist: 7.5 }, look = new THREE.Vector3();
 function load(level, memory) {
   env = new Env(level); policy = new Policy({}, memory); obs = env.observe(); restart = 0;
-  if (!memory) { buildWorld(level.world); seenCount = 0; total = faces.size; }
+  if (!memory) { ({ faces, seenAttr } = buildWorld(scene, level.world)); seenCount = 0; total = faces.size; }
   goal.position.set(...env.goal); ideal.count = 0; look.set(...obs.pos);
   policy.memory.fresh.length = 0;
   $('best').textContent = '?'; $('again').disabled = false; play(true);
@@ -171,7 +83,7 @@ function draw(dt) {
   clock += dt;
   for (const i of policy.memory.fresh) reveal(i, clock);
   policy.memory.fresh.length = 0;
-  const P = drawCreature(env.body);
+  const P = (creature ??= new Creature(scene, STANDARD)).draw(env.body);
   gaze.visible = !env.done;
   if (frame++ % 4 === 0) {
     const known = (p) => policy.memory.state[index(Math.floor(p[0] / VOX), Math.max(0, Math.round(p[1] / VOX) - 1), Math.floor(p[2] / VOX))] === SOLID;
@@ -191,8 +103,6 @@ function draw(dt) {
   D.copy(P).applyMatrix4(camera.matrixWorldInverse); const depth = -D.z; D.copy(P).project(camera); u.screen.value.set(D.x, D.y, depth);
   renderer.render(scene, camera);
 }
-function resize() { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); }
-addEventListener('resize', resize); resize();
 
 $('play').onclick = () => play(!playing);
 $('speed').onclick = () => { rate = rate === 4 ? 1 : rate * 2; $('speed').textContent = `Speed ${rate}×`; };

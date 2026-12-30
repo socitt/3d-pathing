@@ -4,17 +4,23 @@
 
 import { NX, NY, NZ, LAYER, VOX, FREE, SOLID, UNKNOWN } from './world.js';
 
-export const LIMITS = { crouch: 4, stand: 5 }; // headroom in voxels
+// Headroom, step height (voxels) and squared clearance radius of the original creature.
+export const LIMITS = { crouch: 4, stand: 5, step: 1, reach: 5 };
 const CLIMB = 0.236; // extra length per voxel of rise on a 1:2 staircase
 const N = LAYER * NY;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-const DISC = [];
-for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) if (x * x + z * z <= 5 && (x || z)) DISC.push([x, z]);
+const disc = (reach) => {
+  const out = [];
+  for (let z = -3; z <= 3; z++) for (let x = -3; x <= 3; x++) if (x * x + z * z <= reach && (x || z)) out.push([x, z]);
+  return out;
+};
 const RIM = [[3, 0], [-3, 0], [0, 3], [0, -3]];
 
 export class Planner {
   constructor(state, options = {}) {
     this.state = state;
+    this.room = options.room ?? LIMITS;
+    this.disc = disc(this.room.reach);
     this.unknownCost = options.unknownCost ?? 1.3;
     this.guessClimb = options.guessClimb ?? 2;
     this.guessRange = options.guessRange ?? 16;
@@ -43,16 +49,17 @@ export class Planner {
     return (this.cost[i] = this.compute(i));
   }
   compute(i) {
-    const s = this.state;
+    const s = this.state, { crouch, stand, step } = this.room;
     const below = s[i - LAYER];
     if (below === FREE) return 0;
-    for (let k = 0; k < LIMITS.crouch; k++) if (s[i + k * LAYER] === SOLID) return 0;
-    let c = s[i + 4 * LAYER] === SOLID ? this.crouchCost : 1;
+    for (let k = 0; k < crouch; k++) if (s[i + k * LAYER] === SOLID) return 0;
+    let c = 1;
+    for (let k = crouch; k < stand; k++) if (s[i + k * LAYER] === SOLID) c = this.crouchCost;
     if (below === UNKNOWN) c *= this.unknownCost;
     let edge = false;
-    for (const [dx, dz] of DISC) {
+    for (const [dx, dz] of this.disc) {
       const j = i + dx + NX * dz;
-      if (s[j + LAYER] === SOLID || s[j + 2 * LAYER] === SOLID || s[j + 3 * LAYER] === SOLID) return 0;
+      for (let k = step; k < crouch; k++) if (s[j + k * LAYER] === SOLID) return 0;
       if (s[j] === FREE && s[j - LAYER] === FREE && s[j - 2 * LAYER] === FREE) return 0;
     }
     for (const [dx, dz] of RIM) { // a drop three cells away: allowed, but not preferred
@@ -78,9 +85,10 @@ export class Planner {
       if (!c || (y !== y1 && this.state[x + NX * (z + NZ * (y - 1))] === UNKNOWN)) {
         const up = y1 >= y ? 1 : -1, first = this.cell(x, y + up, z);
         if (first) { c = first; y += up; rise = 1; }
+        else if (!c && this.room.step > 1 && (c = this.cell(x, y + 2 * up, z) || this.cell(x, y - 2 * up, z))) { y += this.cell(x, y + 2 * up, z) ? 2 * up : -2 * up; rise = 2; }
         else if (!c) { c = this.cell(x, y - up, z); if (!c) return Infinity; y -= up; rise = 1; }
       }
-      total += c * step + (rise ? this.rise(x, y, z) : 0);
+      total += c * step + (rise ? rise * this.rise(x, y, z) : 0);
     }
     return y === y1 ? total : Infinity;
   }
@@ -147,12 +155,12 @@ export class Planner {
       closed[i] = stamp; this.expanded++;
       if (i === goal) { found = true; break; }
       const x = i % NX, z = ((i / NX) | 0) % NZ, y = (i / LAYER) | 0;
-      for (const [dx, dz] of DIRS) for (let dy = -1; dy <= 1; dy++) {
+      for (const [dx, dz] of DIRS) for (let dy = -this.room.step; dy <= this.room.step; dy++) {
         const c = this.cell(x + dx, y + dy, z + dz);
         if (!c) continue;
         const j = i + dx + NX * (dz + NZ * dy);
         if (closed[j] === stamp) continue;
-        let cost = g[i] + c * (dx && dz ? Math.SQRT2 : 1) + (dy ? this.rise(x + dx, y + dy, z + dz) : 0), par = i;
+        let cost = g[i] + c * (dx && dz ? Math.SQRT2 : 1) + (dy ? Math.abs(dy) * this.rise(x + dx, y + dy, z + dz) : 0), par = i;
         if (theta && parent[i] !== i) {
           const direct = g[parent[i]] + this.line(parent[i], j);
           if (direct <= cost) { cost = direct; par = parent[i]; }
@@ -201,7 +209,10 @@ export class Planner {
         const up = by >= y ? 1 : -1;
         if (k === n) y = by;
         else if (!this.cell(rx, y, rz) || (y !== by && this.state[rx + NX * (rz + NZ * (y - 1))] === UNKNOWN)) {
-          if (this.cell(rx, y + up, rz)) y += up; else if (!this.cell(rx, y, rz) && this.cell(rx, y - up, rz)) y -= up;
+          if (this.cell(rx, y + up, rz)) y += up;
+          else if (this.room.step > 1 && !this.cell(rx, y, rz) && this.cell(rx, y + 2 * up, rz)) y += 2 * up;
+          else if (this.room.step > 1 && !this.cell(rx, y, rz) && this.cell(rx, y - 2 * up, rz)) y -= 2 * up;
+          else if (!this.cell(rx, y, rz) && this.cell(rx, y - up, rz)) y -= up;
         }
         out.push([x, y, z]);
       }

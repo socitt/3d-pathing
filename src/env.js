@@ -2,7 +2,8 @@
 
 import { layout, center, VOX } from './world.js';
 import { Planner, pathLength, toMetres } from './planner.js';
-import { Body, FOOT, STEP } from './body.js';
+import { Body, STEP } from './body.js';
+import { STANDARD } from './shape.js';
 import { look } from './eyes.js';
 
 const GLANCE = 6; // control steps between looks (10 Hz)
@@ -19,31 +20,33 @@ export function make(seed) {
 }
 
 export class Env {
-  constructor(level) {
+  constructor(level, { shape = STANDARD, stand = 0.6, nudge = [0, 0], yaw = 0 } = {}) {
+    this.shape = shape; this.stand = stand; this.nudge = nudge; this.yaw = yaw;
     this.level = level; this.world = level.world;
     this.goal = center(this.world.goal);
     this.reset();
   }
   reset() {
-    this.body = new Body(this.world, center(this.world.start), 0);
+    const [x, y, z] = center(this.world.start);
+    this.body = new Body(this.world, [x + this.nudge[0], y, z + this.nudge[1]], this.yaw, this.shape, this.stand);
     this.down = 0; this.falls = 0; this.step = 0; this.glance = 0; this.done = false; this.result = null;
     this.trail = [this.ground()];
     this.scan = null;
     return this.observe();
   }
-  ground() { const p = this.body.pose().pos; let y = 0; for (let l = 0; l < 4; l++) y += this.body.p[3 * (FOOT + l) + 1] / 4; return [p[0], y, p[2]]; }
+  ground() { const p = this.body.pose().pos; const L = this.shape.legs.length; let y = 0; for (let l = 0; l < L; l++) y += this.body.p[3 * (this.shape.foot + l) + 1] / L; return [p[0], y, p[2]]; }
   observe() {
     const b = this.body, pose = b.pose();
     let scan = null;
     if (this.step % GLANCE === 0) {
-      const eye = pose.pos.map((c, k) => c + 0.38 * pose.fwd[k] + 0.1 * pose.up[k]);
+      const eye = pose.pos.map((c, k) => c + (this.shape.standard ? 0.38 : this.shape.hx + 0.03) * pose.fwd[k] + 0.1 * pose.up[k]);
       if (!this.world.solid(...eye.map((c) => Math.floor(c / VOX)))) scan = look(this.world, eye, Math.atan2(pose.fwd[2], pose.fwd[0]), this.glance++);
       if (scan) this.scan = scan;
     }
     return {
       ...pose, scan, goal: this.goal.slice(),
-      feet: [0, 1, 2, 3].map((l) => b.node(FOOT + l)),
-      contact: [0, 1, 2, 3].map((l) => b.contact[FOOT + l]),
+      feet: this.shape.legs.map((_, l) => b.node(this.shape.foot + l)),
+      contact: this.shape.legs.map((_, l) => b.contact[this.shape.foot + l]),
     };
   }
   advance(muscles) {

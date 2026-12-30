@@ -8,7 +8,9 @@
     "test": "node --test test/*.test.js",
     "eval": "node scripts/eval.js",
     "ablate": "node scripts/ablate.js",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "evolve": "node scripts/evolve.js",
+    "matrix": "node scripts/matrix.js"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

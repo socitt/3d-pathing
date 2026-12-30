@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evolving creature</title>
+<meta name="claude:search" content="An interactive 3D evolution simulator. Creatures made of bones, ligaments and muscles compete on an obstacle course, and the fastest pass on their body shape, leg count and walk. Scrub through generations, race any generation against the original, or evolve new ones live in the browser. Saffron ground, white blocks, black and red creatures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f5b31d;--ink:#17130a;--blue:#1b3fd6;--red:#d3222a;--paper:#fffdf6;--sand:#efe6cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+button{font:600 15px/1 inherit;font-family:inherit;color:var(--ink);background:var(--sand);border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;padding:14px 16px 0;pointer-events:none}
+h1{margin:0;font-size:clamp(26px,6vw,42px);line-height:1;font-weight:800;font-stretch:80%}
+#say{margin:6px 0 10px;max-width:36ch;font-weight:500;min-height:2.8em}
+#courses{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;pointer-events:auto;scrollbar-width:none}
+#courses button{flex:none;background:var(--paper)}
+#courses button[aria-pressed=true]{background:var(--ink)}
+.tag{position:fixed;left:0;top:0;font-size:13px;font-weight:650;padding:2px 7px;border-radius:4px;background:var(--ink);color:var(--paper);pointer-events:none;white-space:nowrap}
+.tag.old{background:var(--paper);color:var(--ink)}
+</style>
+<canvas id="view" aria-label="3D race between the original creature and an evolved one"></canvas>
+<header>
+  <h1>Evolving creature</h1>
+  <p id="say" role="status">Building the course</p>
+  <div id="courses" role="group" aria-label="Course"></div>
+</header>
+<div class="tag old" id="tagA" hidden></div>
+<div class="tag" id="tagB" hidden></div>
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;background:var(--paper);padding:10px 16px 14px;display:grid;gap:8px}
+#stats{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:2px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+#stats span:nth-child(-n+5){font-size:13px}
+#stats span:nth-child(n+11){font-weight:750}
+#curve{position:relative;height:58px}
+#curve svg{position:absolute;inset:0 0 14px;width:100%;height:44px;display:block;overflow:visible}
+#gen{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;height:58px;opacity:0;cursor:ew-resize}
+#curve:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+#mark{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.row{display:flex;gap:8px}
+.row button{flex:1 1 auto;padding:0 8px}
+#evolve{background:var(--blue);color:#fff}
+@media(min-width:800px){#panel{left:16px;right:auto;bottom:16px;width:460px;border-radius:8px}}
+</style>
+<section id="panel" aria-label="Controls">
+  <div id="stats"></div>
+  <div>
+    <div id="mark"><span id="label">Generation 0</span><span>Drag to change generation</span></div>
+    <div id="curve"><svg aria-hidden="true"></svg><input id="gen" type="range" min="0" max="1" value="0" aria-label="Generation"></div>
+  </div>
+  <div class="row">
+    <button id="again">Race again</button>
+    <button id="speed">Speed 1×</button>
+    <button id="evolve">Evolve from here</button>
+  </div>
+</section>
+<!-- script -->
+</body>
+</html>

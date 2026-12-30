@@ -8,6 +8,8 @@ White is what it has seen. Yellow is unknown. Blue is its current plan, black is
 
 ## Results
 
+These are for the original, hand-designed body.
+
 Tested on 128 generated worlds that were never used while writing or tuning, after the code was frozen ([data](results/heldout.csv)).
 
 | | Arrived | SPL | Extra distance when it arrives |
@@ -23,12 +25,51 @@ The median successful first walk is as short as the best route. The average is h
 
 ```sh
 npm install
-npm run build        # writes docs/index.html, open it in a browser
+npm run build        # writes docs/index.html and docs/evolve.html, open them in a browser
 npm test
 npm run eval -- 0 40 # walk worlds 0 to 39
 ```
 
 The simulator needs only Node. `three` and `esbuild` are for the viewer. In the viewer, drag to orbit, pinch to zoom, and tap ground it has seen to move the goal.
+
+## Evolution
+
+![An evolved creature takes the tunnel the original cannot fit through](docs/evolve.gif)
+
+Give it a course and the body adapts. Leg count, bone lengths, trunk size, muscle strength, how far each ligament lets a joint move, elastic knee ligaments and the walk itself are all inherited, mutated and selected. The fastest reliable bodies breed. Still no neural network and no gradients.
+
+The route planner uses each body's own height, width and step, so **shape decides which paths exist**. In the race above, the grey original has to walk around. The evolved one is low enough to go through.
+
+Forty generations of 28 bodies per course, champion against the original ([data](results/evolution.csv)). Each ran from 20 starting positions never used in evolution.
+
+| Course | Original arrives | Time | Champion arrives | Time | Champion's body |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Sprint | 100% | 29 s | 95% | 5 s | 8 legs, 104 cm |
+| Tunnels | 100% | 51 s | 100% | 9 s | 8 legs, 55 cm |
+| Ledges | 20% | 59 s | 100% | 11 s | 8 legs, 91 cm |
+| Beam | 100% | 41 s | 100% | 10 s | 6 legs, 99 cm |
+| Rubble | 0% | over 60 s | 100% | 13 s | 8 legs, 94 cm |
+
+The original has 4 legs of 72 cm. Times are averages, with 60 s allowed.
+
+What it found, some of it not what the courses were designed for:
+
+- **Tunnels.** The only champion to use its course's shortcut: 14.4 m straight through instead of 19 m around.
+- **Ledges.** It never climbs them. It grew too wide for the stairs and runs right around the outside: longer, but faster.
+- **Beam.** No champion uses the narrow beam. The side bridge was good enough.
+- **Sprint.** It asks for a slow walk, leans forward and lets the startle reflex's quick catching steps carry it at 3 to 4 m/s. That reflex was written to stop falls.
+- **More legs win here.** Extra legs only cost weight in this simulation, which probably flatters them.
+- **Specialists.** The sprint champion fails the beam course 10 times out of 10. The ledges and rubble champions manage 9 or 10 out of 10 on everything.
+
+Evolution runs on known courses, so it tests bodies and not exploring. Each result is one run from one random seed.
+
+```sh
+npm run evolve -- tunnel 40 28   # course, generations, population. About 10 minutes on 2 cores
+npm run matrix                   # every champion on every course
+npm run build                    # docs/evolve.html: race generations, or evolve live in the browser
+```
+
+[`src/shape.js`](src/shape.js) turns genes into a body, [`src/evolve.js`](src/evolve.js) holds the genes, scoring and breeding, and [`src/courses.js`](src/courses.js) the courses. A body whose parts pass 20 m/s is disqualified, so a physics glitch cannot win.
 
 ## How it works
 
@@ -103,5 +144,5 @@ With 48 worlds, differences of a world or two are noise. Backing out when stuck 
 node scripts/eval.js 1000 128 '{}' results/heldout.csv # about 7 minutes on 2 cores
 node scripts/ablate.js 2000 48
 node scripts/tune.js 1 20                              # random seed, minutes
-node scripts/build.js --record && python3 scripts/record.py
+node scripts/build.js --record && python3 scripts/record.py # add `evolve` for the second GIF
 ```
